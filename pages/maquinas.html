@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Máquinas</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+
+<header>Sistema Metalúrgico</header>
+
+<nav>
+    <a href="../index.html">Home</a>
+    <a href="producao.html">Produção</a>
+    <a href="estoque.html">Estoque</a>
+    <a href="funcionarios.html">Funcionários</a>
+    <a href="alertas.html">Alertas</a>
+</nav>
+
+<div class="container">
+
+<h2>Cadastro de Máquina</h2>
+
+<input id="nome" placeholder="Nome">
+<select id="tipo">
+<option value="">Tipo</option>
+<option value="CORTE">Corte</option>
+<option value="USINAGEM">Usinagem</option>
+<option value="CONFORMACAO">Conformação</option>
+</select>
+
+<select id="status">
+<option value="">Status</option>
+<option value="OPERANDO">Operando</option>
+<option value="PARADA">Parada</option>
+<option value="MANUTENÇÃO">Manutenção</option>
+</select>
+
+<button onclick="salvarMaquina()">Salvar</button>
+
+<h2>Lista</h2>
+<ul id="lista"></ul>
+
+</div>
+
+<script>
+function pegar() {
+    return JSON.parse(localStorage.getItem("maquinas")) || [];
+}
+
+function salvar(lista) {
+    localStorage.setItem("maquinas", JSON.stringify(lista));
+}
+
+function salvarMaquina() {
+    let nome = document.getElementById("nome").value;
+    let tipo = document.getElementById("tipo").value;
+    let status = document.getElementById("status").value;
+
+    if (!nome || !tipo || !status) {
+        alert("Preencha tudo");
+        return;
+    }
+
+    let lista = pegar();
+    lista.push({ nome, tipo, status });
+
+    salvar(lista);
+    carregar();
+}
+
+function editar(i) {
+    let lista = pegar();
+
+    let novoNome = prompt("Novo nome:", lista[i].nome);
+    let novoTipo = prompt("Novo tipo (CORTE, USINAGEM, CONFORMACAO):", lista[i].tipo);
+    let novoStatus = prompt("Novo status (OPERANDO, PARADA, MANUTENÇÃO):", lista[i].status);
+
+    if (novoNome && novoTipo && novoStatus) {
+        lista[i] = {
+            nome: novoNome,
+            tipo: novoTipo,
+            status: novoStatus
+        };
+
+        salvar(lista);
+        carregar();
+    }
+}
+
+function remover(i) {
+    let lista = pegar();
+    lista.splice(i, 1);
+    salvar(lista);
+    carregar();
+}
+
+function carregar() {
+    let lista = pegar();
+    let ul = document.getElementById("lista");
+
+    ul.innerHTML = "";
+
+    lista.forEach((m, i) => {
+        ul.innerHTML += `
+        <li>
+            ${m.nome} - ${m.tipo} - ${m.status}
+            <button onclick="editar(${i})">Editar</button>
+            <button onclick="remover(${i})">Remover</button>
+        </li>`;
+    });
+}
+
+document.addEventListener("DOMContentLoaded", carregar);
+</script>
+
+</body>
+</html>

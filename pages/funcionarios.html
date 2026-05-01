@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Funcionários</title>
+
+<link rel="stylesheet" href="../css/style.css">
+
+</head>
+
+<body>
+
+<header>Sistema Metalúrgico</header>
+
+<nav>
+    <a href="../index.html">Home</a>
+    <a href="maquinas.html">Máquinas</a>
+    <a href="producao.html">Produção</a>
+    <a href="estoque.html">Estoque</a>
+    <a href="alertas.html">Alertas</a>
+</nav>
+
+<div class="container">
+
+<h2>Cadastro de Funcionários</h2>
+
+<input type="text" id="nome" placeholder="Nome do funcionário">
+<input type="text" id="cargo" placeholder="Cargo">
+
+<h3>Permissões</h3>
+
+<label><input type="checkbox" id="pMaquinas"> Máquinas</label> <label><input type="checkbox" id="pProducao"> Produção</label> <label><input type="checkbox" id="pEstoque"> Estoque</label> <label><input type="checkbox" id="pFuncionarios"> Funcionários</label>
+
+<br><br>
+
+<h3>Login do Funcionário</h3>
+
+<input type="text" id="login" placeholder="Login">
+<input type="password" id="senha" placeholder="Senha">
+
+<br><br>
+
+<button onclick="adicionarFuncionario()">Adicionar</button>
+
+<h2>Lista de Funcionários</h2>
+
+<div id="lista"></div>
+
+</div>
+
+<script>
+
+// =======================
+// UTIL
+// =======================
+function getUsuarios() {
+    return JSON.parse(localStorage.getItem("usuarios")) || [];
+}
+
+function salvarUsuarios(lista) {
+    localStorage.setItem("usuarios", JSON.stringify(lista));
+}
+
+// =======================
+// ADICIONAR
+// =======================
+function adicionarFuncionario() {
+    let nome = document.getElementById("nome").value;
+    let cargo = document.getElementById("cargo").value;
+    let login = document.getElementById("login").value;
+    let senha = document.getElementById("senha").value;
+
+    let permissoes = {
+        maquinas: document.getElementById("pMaquinas").checked,
+        producao: document.getElementById("pProducao").checked,
+        estoque: document.getElementById("pEstoque").checked,
+        funcionarios: document.getElementById("pFuncionarios").checked
+    };
+
+    if (!nome || !cargo || !login || !senha) {
+        alert("Preencha todos os campos!");
+        return;
+    }
+
+    let lista = getUsuarios();
+
+    // evitar login duplicado
+    if (lista.some(u => u.login === login)) {
+        alert("Login já existe!");
+        return;
+    }
+
+    lista.push({ nome, cargo, login, senha, permissoes });
+
+    salvarUsuarios(lista);
+
+    limparCampos();
+    carregar();
+}
+
+// =======================
+// REMOVER
+// =======================
+function remover(index) {
+    let lista = getUsuarios();
+    lista.splice(index, 1);
+    salvarUsuarios(lista);
+    carregar();
+}
+
+// =======================
+// EDITAR
+// =======================
+function editar(index) {
+    let lista = getUsuarios();
+
+    let f = lista[index];
+
+    let novoNome = prompt("Novo nome:", f.nome);
+    let novoCargo = prompt("Novo cargo:", f.cargo);
+    let novoLogin = prompt("Novo login:", f.login);
+    let novaSenha = prompt("Nova senha:", f.senha);
+
+    if (novoNome && novoCargo && novoLogin && novaSenha) {
+
+        // evitar duplicação ao editar
+        if (lista.some((u, i) => u.login === novoLogin && i !== index)) {
+            alert("Esse login já está em uso!");
+            return;
+        }
+
+        f.nome = novoNome;
+        f.cargo = novoCargo;
+        f.login = novoLogin;
+        f.senha = novaSenha;
+
+        salvarUsuarios(lista);
+        carregar();
+    }
+}
+
+// =======================
+// LISTAR
+// =======================
+function carregar() {
+    let lista = getUsuarios();
+    let div = document.getElementById("lista");
+
+    div.innerHTML = "";
+
+    lista.forEach((f, i) => {
+        div.innerHTML += `
+        <div style="margin-bottom:10px; padding:10px; border:1px solid #ccc; border-radius:5px;">
+            <strong>${f.nome}</strong> (${f.cargo})<br>
+            Login: ${f.login}<br>
+            <button onclick="editar(${i})">Editar</button>
+            <button onclick="remover(${i})">Remover</button>
+        </div>
+        `;
+    });
+}
+
+// =======================
+// LIMPAR
+// =======================
+function limparCampos() {
+    document.getElementById("nome").value = "";
+    document.getElementById("cargo").value = "";
+    document.getElementById("login").value = "";
+    document.getElementById("senha").value = "";
+
+    document.getElementById("pMaquinas").checked = false;
+    document.getElementById("pProducao").checked = false;
+    document.getElementById("pEstoque").checked = false;
+    document.getElementById("pFuncionarios").checked = false;
+}
+
+// =======================
+document.addEventListener("DOMContentLoaded", carregar);
+
+</script>
+
+</body>
+</html>

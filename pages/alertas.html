@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alertas</title>
+<link rel="stylesheet" href="../css/style.css">
+
+<style>
+.alerta {
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 6px;
+    font-weight: bold;
+    color: white;
+}
+
+.erro { background: #ef4444; }
+.aviso { background: #f59e0b; }
+.sucesso { background: #22c55e; }
+</style>
+
+</head>
+
+<body>
+
+<header>Sistema Metalúrgico</header>
+
+<nav>
+    <a href="../index.html">Home</a>
+    <a href="maquinas.html">Máquinas</a>
+    <a href="producao.html">Produção</a>
+    <a href="estoque.html">Estoque</a>
+    <a href="funcionarios.html">Funcionários</a>
+</nav>
+
+<div class="container">
+
+<h2>🔔 Alertas do Sistema</h2>
+
+<div id="alertas"></div>
+
+</div>
+
+<script>
+
+// =========================
+// PEGAR DADOS
+// =========================
+function pegar(chave) {
+    return JSON.parse(localStorage.getItem(chave)) || [];
+}
+
+// =========================
+// CRIAR ALERTA
+// =========================
+function criar(tipo, texto) {
+    let div = document.createElement("div");
+    div.className = "alerta " + tipo;
+    div.innerText = texto;
+    document.getElementById("alertas").appendChild(div);
+}
+
+// =========================
+// COMPARAR STATUS DAS MÁQUINAS
+// =========================
+function verificarMudancaMaquinas(maquinas) {
+
+    let antigas = JSON.parse(localStorage.getItem("maquinas_antigas")) || [];
+
+    maquinas.forEach((m, i) => {
+
+        if (antigas[i]) {
+            if (antigas[i].status === "OPERANDO" && m.status === "PARADA") {
+                criar("erro", "⚠️ Máquina " + m.nome + " PAROU!");
+            }
+        }
+
+    });
+
+    // salva estado atual
+    localStorage.setItem("maquinas_antigas", JSON.stringify(maquinas));
+}
+
+// =========================
+// VERIFICAR ESTOQUE
+// =========================
+function verificarEstoque(materiais) {
+    materiais.forEach(mat => {
+        if (mat.qtd <= mat.min) {
+            criar("aviso", "Estoque baixo: " + mat.nome);
+        }
+    });
+}
+
+// =========================
+// CARREGAR ALERTAS
+// =========================
+function carregarAlertas() {
+
+    let maquinas = pegar("maquinas");
+    let materiais = pegar("materiais");
+
+    let tem = false;
+
+    if (maquinas.length > 0) {
+        verificarMudancaMaquinas(maquinas);
+        tem = true;
+    }
+
+    if (materiais.length > 0) {
+        verificarEstoque(materiais);
+        tem = true;
+    }
+
+    if (!tem) {
+        criar("sucesso", "Sistema sem alertas 👍");
+    }
+}
+
+// =========================
+document.addEventListener("DOMContentLoaded", carregarAlertas);
+
+</script>
+
+</body>
+</html>

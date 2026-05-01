@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estoque</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+
+<header>Sistema Metalúrgico</header>
+
+<nav>
+    <a href="../index.html">Home</a>
+    <a href="maquinas.html">Máquinas</a>
+    <a href="producao.html">Produção</a>
+    <a href="funcionarios.html">Funcionários</a>
+    <a href="alertas.html">Alertas</a>
+</nav>
+
+<div class="container">
+
+<h2>Adicionar Material</h2>
+
+<input id="nome" placeholder="Nome">
+<input id="qtd" type="number" placeholder="Quantidade">
+<input id="min" type="number" placeholder="Mínimo">
+
+<select id="tipo">
+<option value="">Tipo</option>
+<option value="MATERIA_PRIMA">Matéria-prima</option>
+<option value="PRODUTO_FINAL">Produto final</option>
+</select>
+
+<button onclick="adicionar()">Adicionar</button>
+
+<h2>Lista</h2>
+
+<table>
+<thead>
+<tr>
+<th>Nome</th>
+<th>Qtd</th>
+<th>Tipo</th>
+<th>Status</th>
+<th>Ações</th>
+</tr>
+</thead>
+
+<tbody id="tabela"></tbody>
+</table>
+
+</div>
+
+<script>
+function pegar() {
+    return JSON.parse(localStorage.getItem("materiais")) || [];
+}
+
+function salvar(lista) {
+    localStorage.setItem("materiais", JSON.stringify(lista));
+}
+
+function adicionar() {
+    let nome = document.getElementById("nome").value;
+    let qtd = Number(document.getElementById("qtd").value);
+    let min = Number(document.getElementById("min").value);
+    let tipo = document.getElementById("tipo").value;
+
+    if (!nome || !qtd || !min || !tipo) {
+        alert("Preencha tudo!");
+        return;
+    }
+
+    let lista = pegar();
+    lista.push({ nome, qtd, min, tipo });
+
+    salvar(lista);
+    carregar();
+}
+
+function editar(i) {
+    let lista = pegar();
+
+    let novoNome = prompt("Novo nome:", lista[i].nome);
+    let novaQtd = prompt("Nova quantidade:", lista[i].qtd);
+    let novoMin = prompt("Novo mínimo:", lista[i].min);
+    let novoTipo = prompt("Tipo (MATERIA_PRIMA ou PRODUTO_FINAL):", lista[i].tipo);
+
+    if (novoNome && novaQtd && novoMin && novoTipo) {
+        lista[i] = {
+            nome: novoNome,
+            qtd: Number(novaQtd),
+            min: Number(novoMin),
+            tipo: novoTipo
+        };
+
+        salvar(lista);
+        carregar();
+    }
+}
+
+function remover(i) {
+    let lista = pegar();
+    lista.splice(i, 1);
+    salvar(lista);
+    carregar();
+}
+
+function carregar() {
+    let lista = pegar();
+    let tabela = document.getElementById("tabela");
+
+    tabela.innerHTML = "";
+
+    lista.forEach((m, i) => {
+        let baixo = m.qtd <= m.min;
+
+        tabela.innerHTML += `
+        <tr>
+            <td>${m.nome}</td>
+            <td>${m.qtd}</td>
+            <td>${m.tipo}</td>
+            <td style="color:${baixo ? 'red' : 'green'};">
+                ${baixo ? 'BAIXO' : 'OK'}
+            </td>
+            <td>
+                <button onclick="editar(${i})">Editar</button>
+                <button onclick="remover(${i})">Remover</button>
+            </td>
+        </tr>`;
+    });
+}
+
+document.addEventListener("DOMContentLoaded", carregar);
+</script>
+
+</body>
+</html>
+

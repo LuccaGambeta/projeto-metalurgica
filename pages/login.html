@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+
+<header>Sistema Metalúrgico</header>
+
+<div class="container">
+
+<h2>Login</h2>
+
+<input id="login" placeholder="Login">
+<input id="senha" type="password" placeholder="Senha">
+<button onclick="entrar()">Entrar</button>
+
+</div>
+
+<script>
+const MASTER = {
+    login: "admin",
+    senha: "123"
+};
+
+function getUsuarios() {
+    return JSON.parse(localStorage.getItem("usuarios")) || [];
+}
+
+function entrar() {
+    let login = document.getElementById("login").value;
+    let senha = document.getElementById("senha").value;
+
+    // MASTER
+    if (login === MASTER.login && senha === MASTER.senha) {
+        localStorage.setItem("logado", "master");
+        window.location.href = "../index.html";
+        return;
+    }
+
+    let lista = getUsuarios();
+
+    let user = lista.find(u => u.login === login && u.senha === senha);
+
+    if (user) {
+        localStorage.setItem("logado", JSON.stringify(user));
+        window.location.href = "../index.html";
+    } else {
+        alert("Login inválido");
+    }
+}
+</script>
+
+</body>
+</html>

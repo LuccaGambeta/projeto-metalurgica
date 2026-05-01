@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema Metalúrgico</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<header>Sistema Metalúrgico</header>
+
+<nav>
+    <a href="pages/maquinas.html" id="linkMaquinas">Máquinas</a>
+    <a href="pages/producao.html" id="linkProducao">Produção</a>
+    <a href="pages/estoque.html" id="linkEstoque">Estoque</a>
+    <a href="pages/funcionarios.html" id="linkFuncionarios">Funcionários</a>
+    <a href="pages/login.html">Login</a>
+    <a href="pages/alertas.html">Alertas</a>
+</nav>
+
+<div class="container">
+
+<h1>Bem-vindo ao Sistema</h1>
+<p>Gerencie máquinas, produção, estoque e funcionários.</p>
+
+</div>
+
+<script>
+// ==========================
+// VERIFICAR LOGIN
+// ==========================
+function verificarLogin() {
+    let logado = localStorage.getItem("logado");
+
+    if (!logado) {
+        window.location.href = "pages/login.html";
+        return;
+    }
+
+    // MASTER vê tudo
+    if (logado === "master") return;
+
+    let user = JSON.parse(logado);
+
+    // ==========================
+    // CONTROLE DE PERMISSÕES
+    // ==========================
+    if (!user.permissoes.maquinas) {
+        document.getElementById("linkMaquinas").style.display = "none";
+    }
+
+    if (!user.permissoes.producao) {
+        document.getElementById("linkProducao").style.display = "none";
+    }
+
+    if (!user.permissoes.estoque) {
+        document.getElementById("linkEstoque").style.display = "none";
+    }
+
+    if (!user.permissoes.funcionarios) {
+        document.getElementById("linkFuncionarios").style.display = "none";
+    }
+}
+
+// ==========================
+// INICIAR
+// ==========================
+document.addEventListener("DOMContentLoaded", verificarLogin);
+</script>
+
+</body>
+</html>
