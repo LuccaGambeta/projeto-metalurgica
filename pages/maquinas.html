@@ -1,120 +1,217 @@
 <!DOCTYPE html>
-
 <html lang="pt-br">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Máquinas</title>
-<link rel="stylesheet" href="../css/style.css">
-</head>
 
+<link rel="stylesheet" href="../css/style.css">
+
+</head>
 <body>
+
+<script src="../js/protecao.js"></script>
+
+<script>
+verificarLogin();
+verificarPermissao("maquinas");
+</script>
 
 <header>Sistema Metalúrgico</header>
 
 <nav>
-    <a href="../index.html">Home</a>
-    <a href="producao.html">Produção</a>
-    <a href="estoque.html">Estoque</a>
-    <a href="funcionarios.html">Funcionários</a>
-    <a href="alertas.html">Alertas</a>
+<a href="../index.html">Home</a>
+<a href="maquinas.html">Máquinas</a>
+<a href="producao.html">Produção</a>
+<a href="estoque.html">Estoque</a>
+<a href="funcionarios.html">Funcionários</a>
+<a href="alertas.html">Alertas</a>
 </nav>
 
 <div class="container">
 
+<h1>Controle de Máquinas</h1>
+
+<!-- FORMULÁRIO -->
+
+<div class="formulario">
+
 <h2>Cadastro de Máquina</h2>
 
-<input id="nome" placeholder="Nome">
+<input type="text" id="nome" placeholder="Nome da máquina">
+
 <select id="tipo">
-<option value="">Tipo</option>
+<option value="">Selecione o tipo</option>
 <option value="CORTE">Corte</option>
 <option value="USINAGEM">Usinagem</option>
 <option value="CONFORMACAO">Conformação</option>
 </select>
 
 <select id="status">
-<option value="">Status</option>
+<option value="">Selecione o status</option>
 <option value="OPERANDO">Operando</option>
+<option value="MANUTENCAO">Manutenção</option>
 <option value="PARADA">Parada</option>
-<option value="MANUTENÇÃO">Manutenção</option>
 </select>
 
-<button onclick="salvarMaquina()">Salvar</button>
+<button onclick="adicionar()">
+Salvar Máquina
+</button>
 
-<h2>Lista</h2>
-<ul id="lista"></ul>
+</div>
+
+<!-- LISTA -->
+
+<h2>Máquinas Cadastradas</h2>
+
+<table>
+
+<thead>
+<tr>
+<th>Código</th>
+<th>Nome</th>
+<th>Tipo</th>
+<th>Status</th>
+<th>Ações</th>
+</tr>
+</thead>
+
+<tbody id="lista"></tbody>
+
+</table>
 
 </div>
 
 <script>
-function pegar() {
-    return JSON.parse(localStorage.getItem("maquinas")) || [];
+
+function pegar(){
+
+    return JSON.parse(
+        localStorage.getItem("maquinas")
+    ) || [];
 }
 
-function salvar(lista) {
-    localStorage.setItem("maquinas", JSON.stringify(lista));
+function salvar(lista){
+
+    localStorage.setItem(
+        "maquinas",
+        JSON.stringify(lista)
+    );
 }
 
-function salvarMaquina() {
-    let nome = document.getElementById("nome").value;
-    let tipo = document.getElementById("tipo").value;
-    let status = document.getElementById("status").value;
+function gerarCodigo(){
 
-    if (!nome || !tipo || !status) {
-        alert("Preencha tudo");
+    return "MQ-" + Math.floor(Math.random()*9999);
+}
+
+function adicionar(){
+
+    let nome =
+        document.getElementById("nome").value;
+
+    let tipo =
+        document.getElementById("tipo").value;
+
+    let status =
+        document.getElementById("status").value;
+
+    if(!nome || !tipo || !status){
+
+        alert("Preencha todos os campos");
+
         return;
     }
 
     let lista = pegar();
-    lista.push({ nome, tipo, status });
+
+    lista.push({
+
+        codigo: gerarCodigo(),
+        nome,
+        tipo,
+        status
+    });
 
     salvar(lista);
+
+    limpar();
+
     carregar();
 }
 
-function editar(i) {
+function remover(i){
+
     let lista = pegar();
 
-    let novoNome = prompt("Novo nome:", lista[i].nome);
-    let novoTipo = prompt("Novo tipo (CORTE, USINAGEM, CONFORMACAO):", lista[i].tipo);
-    let novoStatus = prompt("Novo status (OPERANDO, PARADA, MANUTENÇÃO):", lista[i].status);
+    lista.splice(i,1);
 
-    if (novoNome && novoTipo && novoStatus) {
-        lista[i] = {
-            nome: novoNome,
-            tipo: novoTipo,
-            status: novoStatus
-        };
-
-        salvar(lista);
-        carregar();
-    }
-}
-
-function remover(i) {
-    let lista = pegar();
-    lista.splice(i, 1);
     salvar(lista);
+
     carregar();
 }
 
-function carregar() {
+function editar(i){
+
     let lista = pegar();
-    let ul = document.getElementById("lista");
 
-    ul.innerHTML = "";
+    let m = lista[i];
 
-    lista.forEach((m, i) => {
-        ul.innerHTML += `
-        <li>
-            ${m.nome} - ${m.tipo} - ${m.status}
-            <button onclick="editar(${i})">Editar</button>
-            <button onclick="remover(${i})">Remover</button>
-        </li>`;
+    document.getElementById("nome").value = m.nome;
+    document.getElementById("tipo").value = m.tipo;
+    document.getElementById("status").value = m.status;
+
+    remover(i);
+}
+
+function carregar(){
+
+    let lista = pegar();
+
+    let tbody =
+        document.getElementById("lista");
+
+    tbody.innerHTML = "";
+
+    lista.forEach((m,i)=>{
+
+        tbody.innerHTML += `
+
+        <tr>
+
+        <td>${m.codigo}</td>
+
+        <td>${m.nome}</td>
+
+        <td>${m.tipo}</td>
+
+        <td>${m.status}</td>
+
+        <td>
+
+        <button onclick="editar(${i})">
+        Editar
+        </button>
+
+        <button onclick="remover(${i})">
+        Remover
+        </button>
+
+        </td>
+
+        </tr>
+        `;
     });
 }
 
-document.addEventListener("DOMContentLoaded", carregar);
+function limpar(){
+
+    document.getElementById("nome").value = "";
+    document.getElementById("tipo").value = "";
+    document.getElementById("status").value = "";
+}
+
+carregar();
+
 </script>
 
 </body>

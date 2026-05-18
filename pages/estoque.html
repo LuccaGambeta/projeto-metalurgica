@@ -1,142 +1,256 @@
 <!DOCTYPE html>
-
 <html lang="pt-br">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Estoque</title>
-<link rel="stylesheet" href="../css/style.css">
-</head>
 
+<link rel="stylesheet" href="../css/style.css">
+
+</head>
 <body>
+
+<script src="../js/protecao.js"></script>
+
+<script>
+verificarLogin();
+verificarPermissao("estoque");
+</script>
 
 <header>Sistema Metalúrgico</header>
 
 <nav>
-    <a href="../index.html">Home</a>
-    <a href="maquinas.html">Máquinas</a>
-    <a href="producao.html">Produção</a>
-    <a href="funcionarios.html">Funcionários</a>
-    <a href="alertas.html">Alertas</a>
+<a href="../index.html">Home</a>
+<a href="maquinas.html">Máquinas</a>
+<a href="producao.html">Produção</a>
+<a href="estoque.html">Estoque</a>
+<a href="funcionarios.html">Funcionários</a>
+<a href="alertas.html">Alertas</a>
 </nav>
 
 <div class="container">
 
-<h2>Adicionar Material</h2>
+<h1>Controle de Estoque</h1>
 
-<input id="nome" placeholder="Nome">
-<input id="qtd" type="number" placeholder="Quantidade">
-<input id="min" type="number" placeholder="Mínimo">
+<!-- FORMULÁRIO -->
+
+<div class="formulario">
+
+<h2>Cadastro de Material</h2>
+
+<input type="text"
+id="nome"
+placeholder="Nome do material">
+
+<input type="number"
+id="quantidade"
+placeholder="Quantidade">
+
+<input type="number"
+id="minimo"
+placeholder="Estoque mínimo">
 
 <select id="tipo">
-<option value="">Tipo</option>
-<option value="MATERIA_PRIMA">Matéria-prima</option>
-<option value="PRODUTO_FINAL">Produto final</option>
+
+<option value="">
+Selecione o tipo
+</option>
+
+<option value="MATERIA_PRIMA">
+Matéria-Prima
+</option>
+
+<option value="PRODUTO_FINAL">
+Produto Final
+</option>
+
 </select>
 
-<button onclick="adicionar()">Adicionar</button>
+<button onclick="adicionar()">
+Salvar Material
+</button>
 
-<h2>Lista</h2>
+</div>
+
+<!-- LISTA -->
+
+<h2>Materiais Cadastrados</h2>
 
 <table>
+
 <thead>
+
 <tr>
 <th>Nome</th>
-<th>Qtd</th>
+<th>Quantidade</th>
+<th>Mínimo</th>
 <th>Tipo</th>
 <th>Status</th>
 <th>Ações</th>
 </tr>
+
 </thead>
 
-<tbody id="tabela"></tbody>
+<tbody id="lista"></tbody>
+
 </table>
 
 </div>
 
 <script>
-function pegar() {
-    return JSON.parse(localStorage.getItem("materiais")) || [];
+
+function pegar(){
+
+    return JSON.parse(
+        localStorage.getItem("materiais")
+    ) || [];
 }
 
-function salvar(lista) {
-    localStorage.setItem("materiais", JSON.stringify(lista));
+function salvar(lista){
+
+    localStorage.setItem(
+        "materiais",
+        JSON.stringify(lista)
+    );
 }
 
-function adicionar() {
-    let nome = document.getElementById("nome").value;
-    let qtd = Number(document.getElementById("qtd").value);
-    let min = Number(document.getElementById("min").value);
-    let tipo = document.getElementById("tipo").value;
+function adicionar(){
 
-    if (!nome || !qtd || !min || !tipo) {
-        alert("Preencha tudo!");
+    let nome =
+        document.getElementById("nome").value;
+
+    let quantidade =
+        Number(
+            document.getElementById("quantidade").value
+        );
+
+    let minimo =
+        Number(
+            document.getElementById("minimo").value
+        );
+
+    let tipo =
+        document.getElementById("tipo").value;
+
+    if(!nome || quantidade <= 0 || minimo <= 0 || !tipo){
+
+        alert("Preencha todos os campos");
+
         return;
     }
 
     let lista = pegar();
-    lista.push({ nome, qtd, min, tipo });
+
+    lista.push({
+
+        nome,
+        qtd: quantidade,
+        minimo,
+        tipo
+    });
 
     salvar(lista);
+
+    limpar();
+
     carregar();
 }
 
-function editar(i) {
+function remover(i){
+
     let lista = pegar();
 
-    let novoNome = prompt("Novo nome:", lista[i].nome);
-    let novaQtd = prompt("Nova quantidade:", lista[i].qtd);
-    let novoMin = prompt("Novo mínimo:", lista[i].min);
-    let novoTipo = prompt("Tipo (MATERIA_PRIMA ou PRODUTO_FINAL):", lista[i].tipo);
+    lista.splice(i,1);
 
-    if (novoNome && novaQtd && novoMin && novoTipo) {
-        lista[i] = {
-            nome: novoNome,
-            qtd: Number(novaQtd),
-            min: Number(novoMin),
-            tipo: novoTipo
-        };
-
-        salvar(lista);
-        carregar();
-    }
-}
-
-function remover(i) {
-    let lista = pegar();
-    lista.splice(i, 1);
     salvar(lista);
+
     carregar();
 }
 
-function carregar() {
+function editar(i){
+
     let lista = pegar();
-    let tabela = document.getElementById("tabela");
 
-    tabela.innerHTML = "";
+    let m = lista[i];
 
-    lista.forEach((m, i) => {
-        let baixo = m.qtd <= m.min;
+    document.getElementById("nome").value = m.nome;
 
-        tabela.innerHTML += `
-        <tr>
-            <td>${m.nome}</td>
-            <td>${m.qtd}</td>
-            <td>${m.tipo}</td>
-            <td style="color:${baixo ? 'red' : 'green'};">
-                ${baixo ? 'BAIXO' : 'OK'}
-            </td>
-            <td>
-                <button onclick="editar(${i})">Editar</button>
-                <button onclick="remover(${i})">Remover</button>
-            </td>
-        </tr>`;
+    document.getElementById("quantidade").value = m.qtd;
+
+    document.getElementById("minimo").value = m.minimo;
+
+    document.getElementById("tipo").value = m.tipo;
+
+    remover(i);
+}
+
+function carregar(){
+
+    let lista = pegar();
+
+    let tbody =
+        document.getElementById("lista");
+
+    tbody.innerHTML = "";
+
+    lista.forEach((m,i)=>{
+
+        let status = "OK";
+
+        let classe = "";
+
+        if(m.qtd <= m.minimo){
+
+            status = "ESTOQUE BAIXO";
+
+            classe = "baixo";
+        }
+
+        tbody.innerHTML += `
+
+        <tr class="${classe}">
+
+        <td>${m.nome}</td>
+
+        <td>${m.qtd}</td>
+
+        <td>${m.minimo}</td>
+
+        <td>${m.tipo}</td>
+
+        <td>${status}</td>
+
+        <td>
+
+        <button onclick="editar(${i})">
+        Editar
+        </button>
+
+        <button onclick="remover(${i})">
+        Remover
+        </button>
+
+        </td>
+
+        </tr>
+        `;
     });
 }
 
-document.addEventListener("DOMContentLoaded", carregar);
+function limpar(){
+
+    document.getElementById("nome").value = "";
+
+    document.getElementById("quantidade").value = "";
+
+    document.getElementById("minimo").value = "";
+
+    document.getElementById("tipo").value = "";
+}
+
+carregar();
+
 </script>
 
 </body>
 </html>
-
